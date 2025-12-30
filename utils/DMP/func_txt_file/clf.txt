@@ -1,0 +1,2 @@
+def clf(self, x):
+	return [0.5*self.alpha_y[0]*self.beta_y[0]*(self.params.sampT*x[3] - self.y_goal[0] + x[0])**2 + 0.5*self.alpha_y[1]*self.beta_y[1]*(self.params.sampT*x[4] - self.y_goal[1] + x[1])**2 + 0.5*self.alpha_y[2]*self.beta_y[2]*(self.params.sampT*x[5] - self.y_goal[2] + x[2])**2 + 0.5*x[3]**2 + 0.5*x[4]**2 + 0.5*x[5]**2]

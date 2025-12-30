@@ -1,0 +1,2 @@
+def f(self, x):
+	return np.concatenate((self.dy, self.ddy / self.tau**2, self.ddori))

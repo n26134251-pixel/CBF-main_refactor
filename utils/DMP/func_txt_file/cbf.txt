@@ -1,0 +1,2 @@
+def cbf(self, x):
+	return [-1 + (-self.ob.center_z + self.params.sampT*x[5] + x[2])**2/self.ob.radius_z**2 + (-self.ob.center_y + self.params.sampT*x[4] + x[1])**2/self.ob.radius_y**2 + (-self.ob.center_x + self.params.sampT*x[3] + x[0])**2/self.ob.radius_x**2]

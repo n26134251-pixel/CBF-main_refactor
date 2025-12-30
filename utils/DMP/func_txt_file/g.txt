@@ -1,0 +1,3 @@
+def g(self, x):
+	n=3
+	return np.block([[np.zeros((n, n)), np.eye(n), np.zeros((n, n))],[np.zeros((n, n)), np.zeros((n, n)), self.M_d_inv]]).T
