@@ -16,7 +16,7 @@ class DCOL_PARAMS():
     obstacle_g4 =None
     obstacle_g5 = None
     obstacle_g6 = None
-
+    
 class SDF_CBF():
 
     # ----------------------------
@@ -336,13 +336,7 @@ class SDF_CBF():
         dbdori = np.array([[-np.sin(self.ori_alpha)*np.cos(self.ori_beta), -np.cos(self.ori_alpha)*np.sin(self.ori_beta), 0], \
                            [ np.cos(self.ori_alpha)*np.cos(self.ori_beta), -np.sin(self.ori_alpha)*np.sin(self.ori_beta), 0], \
                            [                                            0, -np.cos(self.ori_beta),                        1e-6]])
-        # M_a = np.concatenate((np.eye(3), self.sampT*np.eye(3)), axis=1) #左上 3*6 
-        # M_b = np.concatenate((M_a, np.zeros((3, 6))))   #左 6*6
-        # M_c = np.concatenate((np.zeros((3, 3)), M_ori)) #右 6*3
-        # drdp = np.concatenate((M_b, M_c), axis=1) # 6*9
         self.dsdf_2 = dLdb.T @ dbdori # 1*3
-        # print("dsdf_2:", self.dsdf_2.shape)
-        
         self.dsdf = np.concatenate((self.dsdf_1, self.dsdf_2), axis=1) # 1*9
 
         return self.dsdf

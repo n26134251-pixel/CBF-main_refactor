@@ -33,7 +33,7 @@ def obstacle_setting():
     """Create all obstacle envelopes.
 
     Refactor target:
-    - Long method / duplicated setup patterns in obstacle_setting() (see midterm report). 
+    - Long method / duplicated setup patterns in obstacle_setting()
     - Data clumps: center_x/center_y/center_z/radius/length/bx used together.
     """
     return [
@@ -64,35 +64,13 @@ def obstacle_setting():
         ),
     ]
 
-def robot_setting():
-    """Create and configure the DMP + robot envelopes.
+def robot_setting(dmp):
+    """Create all robot envelopes.
 
     Refactor target:
-    - Long method: mixes DMP init/learning and multiple robot setups.
-    - Feature envy: many direct writes into dmp internals.
+    - Long method / duplicated setup patterns in robot_setting() 
+    - Data clumps: center_x/center_y/center_z/radius/length/bx used together.
     """
-    dmp = DMP(alpha_y=20, state_dim=y_demo.shape[0] * 2, u_dim=y_demo.shape[0], n_bfs=100, dt_dmp=1.0 / y_demo.shape[1])
-
-    # ---- DMP params (kept identical to the original logic) ----
-    alpha_y = 8  # 20
-    beta_y = alpha_y / 4
-    alpha_x = alpha_y / 3
-    dmp.alpha_y = np.ones(dmp.n_dmps) * alpha_y
-    dmp.beta_y = np.ones(dmp.n_dmps) * beta_y
-    dmp.alpha_x = alpha_x
-
-    dmp.learning(y_demo, dy_demo, ddy_demo, plot=False)
-
-    # ---- flags ----
-    dmp.use_tau_tuning = False
-    dmp.use_coupling = False if (dmp.use_tau_tuning) else True
-    dmp.method = 'CBF'
-    dmp.use_CLF = False
-    dmp.use_CBF = True if (dmp.method == 'CBF') else False
-    dmp.cbf_clf_params.cbf_rate = 100.0
-    dmp.use_input_bound = False
-    dmp.use_slack = False
-
     # ---- robots ----
     p0 = [dmp.y_demo[0, 0], dmp.y_demo[1, 0], dmp.y_demo[2, 0]]
 
@@ -127,6 +105,30 @@ def robot_setting():
 
     dmp.robot_envelopes = robot_envelopes
     return dmp
+def dmp_init():
+    dmp = DMP(alpha_y=20, state_dim=y_demo.shape[0] * 2, u_dim=y_demo.shape[0], n_bfs=100, dt_dmp=1.0 / y_demo.shape[1])
+
+    # ---- DMP params (kept identical to the original logic) ----
+    alpha_y = 8  # 20
+    beta_y = alpha_y / 4
+    alpha_x = alpha_y / 3
+    dmp.alpha_y = np.ones(dmp.n_dmps) * alpha_y
+    dmp.beta_y = np.ones(dmp.n_dmps) * beta_y
+    dmp.alpha_x = alpha_x
+
+    dmp.learning(y_demo, dy_demo, ddy_demo, plot=False)
+
+    # ---- flags ----
+    dmp.use_tau_tuning = False
+    dmp.use_coupling = False if (dmp.use_tau_tuning) else True
+    dmp.method = 'CBF'
+    dmp.use_CLF = False
+    dmp.use_CBF = True if (dmp.method == 'CBF') else False
+    dmp.cbf_clf_params.cbf_rate = 100.0
+    dmp.use_input_bound = False
+    dmp.use_slack = False
+    return dmp
+
 def build_record(dmp, y_reproduce, dy_reproduce, ddy_reproduce, method_name='Method 3'):
     """Create a State_Record from the current run (split out of dmp_cbf)."""
     record = State_Record()
@@ -175,7 +177,8 @@ def save_record_to_txt(record, save_dir="./simulation_result/"):
     print(f"Saved txt files to {save_dir}")
 
 def dmp_cbf():
-    dmp = robot_setting()
+    dmp_ini = dmp_init()
+    dmp = robot_setting(dmp_ini)
     dmp.obstacle_envelopes = obstacle_setting()
 
     dmp.DCOL_ini_sol_list = [[0.0]*6]*((len(dmp.robot_envelopes) - 1) * len(dmp.obstacle_envelopes) + len(dmp.obstacle_envelopes))
